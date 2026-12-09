@@ -18,7 +18,7 @@ from resources.lib.channels import Channels, manage_channels, list_channels_list
 from resources.lib.channels import list_channels_groups, add_channel_group, edit_channel_group, edit_channel_group_list_channels, edit_channel_group_add_channel, edit_channel_group_add_all_channels, edit_channel_group_delete_channel, select_channel_group, delete_channel_group
 from resources.lib.recordings import list_recordings, delete_recording, list_planning_recordings, list_rec_days, future_program, add_recording
 from resources.lib.categories import list_categories, page_category_display, carousel_display, parse_carousel, list_filters, list_show, list_season
-from resources.lib.search import list_search, delete_search, program_search
+from resources.lib.search import list_search, delete_search, program_search, search_group, play_episode
 from resources.lib.profiles import list_profiles, set_active_profile, reset_profiles
 from resources.lib.profiles import list_accounts, set_active_account, reset_accounts
 from resources.lib.favourites import list_favourites, list_favourites_new, add_favourite, remove_favourite, add_favourites_episodes_bl
@@ -111,6 +111,10 @@ def router(paramstring):
         program_search(params.get('query'), params.get('label'))
     elif action == 'delete_search':
         delete_search(params.get('query'))
+    elif action == 'play_episode':
+        play_episode(params.get('show'), params.get('episode'))
+    elif action == 'search_group':
+        search_group(params.get('query'), params.get('group'), params.get('label'), params.get('show'), params.get('episode'))
 
     elif action == 'play_live':
         play_stream(params.get('id'), params.get('mode'), params.get('direct'), 'fromstart' in params)

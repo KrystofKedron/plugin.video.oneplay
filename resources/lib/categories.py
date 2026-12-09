@@ -16,8 +16,8 @@ from resources.lib.utils import get_url, plugin_id, display_message
 if len(sys.argv) > 1:
     _handle = int(sys.argv[1])
 
-def parse_tiles(label, carousel, page):
-    """Parsování dlaždic"""
+def parse_tiles(label, carousel, page, download_details=True):
+    """Parsování dlaždic. download_details=False nestahuje detaily pořadů (rychlejší, např. pro vyhledávání)"""
     epg = None
     addon = xbmcaddon.Addon()
     icons_dir = os.path.join(addon.getAddonInfo('path'), 'resources', 'images')
@@ -61,16 +61,18 @@ def parse_tiles(label, carousel, page):
                 elif 'episode.' in contentId:
                     contentType = 'episode'
             # pro epizodu používáme přímo id (v sezóně nemá payload z API), direct=True
-            data = get_item_detail(id, item=tile, download_data=(contentType not in ['episode']))
+            data = get_item_detail(id, item=tile, download_data=(download_details and contentType not in ['episode']))
             list_item = xbmcgui.ListItem(label=data.get('title', tile.get('title')))
             list_item = epg_listitem(list_item, data, None)
             payload = params.get('payload', {})
             contentId = payload.get('contentId') or payload.get('deeplink', {}).get('epgItem')
             menu = []
             if contentId:
+                # u vysílání z TV programu je contentId pořad, nahrávka potřebuje konkrétní epgItem
+                recording_id = payload.get('deeplink', {}).get('epgItem') or contentId
                 menu_label = 'Smazat nahrávku' if is_recording else 'Přidat nahrávku'
                 action = 'delete_recording' if is_recording else 'add_recording'
-                menu.append([menu_label, f"RunPlugin(plugin://{plugin_id}?action={action}&id={contentId})"])
+                menu.append([menu_label, f"RunPlugin(plugin://{plugin_id}?action={action}&id={recording_id})"])
             if contentType in ['show','podcast']:
                 url = get_url(action='list_show', id=json.dumps(data.get('payload') or id), label=f"{label} / {tile['title']}" if label else tile['title'])
                 menu.append(['Přidat do oblíbených Oneplay', f"RunPlugin(plugin://{plugin_id}?action=add_favourite&type=show&id={contentId}&image={data.get('cover')}&title={tile.get('title')})"])
@@ -181,8 +183,8 @@ def page_category_display(label, params):
         parse_page_block(block, params, label)
     xbmcplugin.endOfDirectory(_handle, cacheToDisc = False)  
 
-def page_search_display(query):
-    """Vyhledávání"""
+def page_search_display_legacy(query):
+    """Vyhledávání (původní zobrazení, nastavení search_grouping = false)"""
     session = Session()
     api = API()    
     data = api.page_search_display(query, session)
