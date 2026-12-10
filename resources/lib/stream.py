@@ -110,8 +110,18 @@ def get_list_item(manifest_type, url, drm, next_url, next_drm, fromstart):
     main_item = configure_item(url, drm)
     if next_url:
         next_item = configure_item(next_url, next_drm)
-        xbmc.PlayList(xbmc.PLAYLIST_VIDEO).add(next_url, next_item)
+        add_next_to_playlist(next_url, next_item)
     xbmcplugin.setResolvedUrl(int(sys.argv[1]), True, main_item)
+
+def add_next_to_playlist(next_url, next_item):
+    """Další pořad zařadí hned za právě spouštěnou položku. Při zapnutém automatickém přehrání
+    další položky Kodi přehrává celou složku jako playlist a na konci by se pořad dostal na řadu až po ní."""
+    playlist = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
+    position = playlist.getposition()
+    if 0 <= position < playlist.size() and playlist[position].getPath() == sys.argv[0] + sys.argv[2]:
+        playlist.add(next_url, next_item, position + 1)
+    else:
+        playlist.add(next_url, next_item)
 
 def get_stream_url(post, mode):
     """Zajištuje získání URL streamu, včetně ošetření multidimenze"""
